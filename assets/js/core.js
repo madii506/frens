@@ -54,7 +54,7 @@
   F.av = function (kind, opt) {
     opt = opt || {}; var s = opt.stroke || 7.5; var face = (FACES[kind] || FACES.brand).replace(/stroke-width="S"/g, 'stroke-width="' + s + '"');
     var shine = opt.shine === false ? '' : '<path d="M 38 66 A 30 30 0 0 1 60 37" fill="none" stroke="currentColor" stroke-width="' + (s * 0.62).toFixed(2) + '" stroke-linecap="round"/>';
-    return '<svg viewBox="6 8 188 160" width="100%" height="100%" aria-hidden="true"><path d="' + BODY + '" fill="' + (opt.fill || '#000') + '" stroke="currentColor" stroke-width="' + s + '" stroke-linejoin="round"/>' + shine + face + '</svg>';
+    return '<svg viewBox="6 8 188 160" width="100%" height="100%" aria-hidden="true"><path d="' + BODY + '" fill="' + (opt.fill || '#000') + '" stroke="currentColor" stroke-width="' + s + '" stroke-linejoin="round"/>' + shine + '<g class="av-look">' + face + '</g></svg>';
   };
   F.paintAvatars = function (root) {
     (root || document).querySelectorAll('[data-av]:not([data-done])').forEach(function (el) {

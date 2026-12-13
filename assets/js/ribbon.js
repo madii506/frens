@@ -1,9 +1,15 @@
 // FRENS hero: the silk ribbon from the banner, alive. Two strands that keep turning, breathe, and lean toward the cursor.
+// It sweeps in along its length when the hero is revealed (after the intro, or on load when there is none), a bright edge drawing it.
 // Falls back to a soft gradient (html.no-gl) when WebGL is not available. Pauses when the hero is off screen or the tab is hidden.
 import * as THREE from '/assets/vendor/three.module.min.js';
 
 const canvas = document.getElementById('ribbon');
 const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+// the sweep: wait for the intro's hand-off if it is still playing, otherwise start right away
+let revealAt = (document.documentElement.classList.contains('intro-on') && !window.__frensReveal) ? null : performance.now() + 80;
+document.addEventListener('frens:reveal', () => { if (revealAt == null) revealAt = performance.now(); });
+setTimeout(() => { if (revealAt == null) revealAt = performance.now(); }, 10000);
+const REV_MS = 2100, REV_HIDE = -0.14, REV_FULL = 1.3;
 let renderer = null;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { renderer = null; }
 if (!renderer || !canvas) { document.documentElement.classList.add('no-gl'); }
@@ -49,13 +55,23 @@ else {
       }
     }
     for (let i = 0; i < NS; i++) for (let j = 0; j < NV; j++) { const a = i * (NV + 1) + j, b = a + NV + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+    const along = new Float32Array(n);   // how far along the ribbon each vertex sits (0 = left end, 1 = right end): drives the sweep
+    for (let i = 0; i <= NS; i++) for (let j = 0; j <= NV; j++) along[i * (NV + 1) + j] = i / NS;
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 4)); g.setIndex(idx);
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 4)); g.setAttribute('aS', new THREE.BufferAttribute(along, 1)); g.setIndex(idx);
     const m = new THREE.MeshPhysicalMaterial({ vertexColors: true, transparent: true, depthWrite: false, roughness: 0.14, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.05,
       sheen: 0.6, sheenColor: new THREE.Color(0xffffff), sheenRoughness: 0.4, side: THREE.DoubleSide, iridescence: 0.5, iridescenceIOR: 1.3, iridescenceThicknessRange: [250, 420] });
-    m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('vec3 totalEmissiveRadiance = emissive;', 'vec3 totalEmissiveRadiance = emissive + vColor.rgb * 0.32;'); };
+    const u = { value: REV_HIDE };
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uReveal = u;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aS;\nvarying float vS;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vS = aS;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uReveal;\nvarying float vS;')
+        .replace('vec3 totalEmissiveRadiance = emissive;', 'float rvHead = smoothstep(uReveal - 0.17, uReveal - 0.035, vS) * (1.0 - smoothstep(uReveal - 0.035, uReveal, vS));\n  vec3 totalEmissiveRadiance = emissive + vColor.rgb * (0.32 + 1.5 * rvHead);')
+        .replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.a *= 1.0 - smoothstep(uReveal - 0.09, uReveal, vS);');
+    };
     const mesh = new THREE.Mesh(g, m); mesh.renderOrder = o.order; mesh.frustumCulled = false; group.add(mesh);
-    return { o, g, pos };
+    return { o, g, pos, u };
   }
   const strands = [
     strand({ off: 0, dz: 0, ta: 1.25, tf: 0.9, tp: 0.3, t0: 0.2, w: 3.3, w0: 0.3, bil: 0.55, pearl: 0.55, a: 1, order: 1, sp: 0.22,
@@ -93,9 +109,20 @@ else {
     renderer.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix();
     const visW = 2 * 26 * Math.tan(THREE.MathUtils.degToRad(15)) * cam.aspect;
     const sx = Math.min(1.25, Math.max(0.42, visW / 41.8)), sy = Math.min(1.15, Math.max(0.62, sx * 1.15));
-    group.scale.set(sx, sy, 1); group.position.set(cam.aspect < 1 ? 0.6 : 2.6, cam.aspect < 1 ? 4.2 : 2.3, 0);   // up and right: the arc frames the headline instead of sitting on it
+    group.scale.set(sx, sy, 1); baseX = cam.aspect < 1 ? 0.6 : 2.6; baseY = cam.aspect < 1 ? 4.2 : 2.3;   // up and right: the arc frames the headline instead of sitting on it
+    group.position.set(baseX, baseY, 0);
   }
+  let baseX = 0, baseY = 0;
   resize(); window.addEventListener('resize', resize);
+
+  // the sweep: 0 → 1 over REV_MS after the reveal; the second strand trails the first; the whole arc settles into place as it draws
+  function sweep(now) {
+    const p = revealAt == null ? 0 : Math.min(1, Math.max(0, (now - revealAt) / REV_MS)), e = 1 - Math.pow(1 - p, 3);
+    strands[0].u.value = REV_HIDE + e * (REV_FULL - REV_HIDE);
+    strands[1].u.value = REV_HIDE + Math.max(0, e * (REV_FULL - REV_HIDE) - 0.16);
+    const k = 1 - e; group.rotation.z = 0.07 * k; group.position.set(baseX + 0.6 * k, baseY + 1.1 * k, 0);
+    return revealAt != null;
+  }
 
   let mx = 0, my = 0, sc = 0, run = true, vis = true, last = performance.now(), T = Math.random() * 20;
   window.addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; }, { passive: true });
@@ -106,11 +133,14 @@ else {
   let raf = 0;
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now; T += dt;
+    if (!sweep(now)) return;               // still behind the intro: nothing to draw yet
     update(T);
     cam.position.x += (mx * 2.2 - cam.position.x) * 0.04; cam.position.y += (-my * 1.4 - sc * 3 - cam.position.y) * 0.05;
     cam.lookAt(0, -sc * 2, 0);
     renderer.render(scene, cam);
   }
   function loop() { cancelAnimationFrame(raf); const step = (now) => { if (!run || !vis) return; frame(now); raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step); }
-  if (reduced) { update(T); renderer.render(scene, cam); } else loop();
+  // compile the silk now (fully hidden), so the first visible frame does not stall the intro's hand-off
+  try { update(T); renderer.compile(scene, cam); renderer.render(scene, cam); } catch (e) {}
+  if (reduced) { strands.forEach((s) => { s.u.value = REV_FULL; }); group.position.set(baseX, baseY, 0); update(T); renderer.render(scene, cam); } else loop();
 }

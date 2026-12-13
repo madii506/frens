@@ -5,6 +5,7 @@
   var F = window.F, C = F.cfg, lenis = null, hasGsap = !!(window.gsap && window.ScrollTrigger);
   var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var NAVH = 64;
+  var INTRO = document.documentElement.classList.contains('intro-on');   // gate.js decided the intro plays (intro.js runs it)
 
   // ------------------------------------------------------------ smooth scroll + anchors
   F.scrollTo = function (t) {
@@ -15,10 +16,16 @@
   function initScroll() {
     if (hasGsap) gsap.registerPlugin(ScrollTrigger);
     if (!F.reduced && window.Lenis) {
-      lenis = new Lenis({ duration: 1.1, smoothWheel: true, wheelMultiplier: 1 });
+      lenis = new Lenis({ duration: 1.1, smoothWheel: true, wheelMultiplier: 1 }); F.lenis = lenis;
       if (hasGsap) { lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add(function (t) { lenis.raf(t * 1000); }); gsap.ticker.lagSmoothing(0); }
       else (function raf(t) { lenis.raf(t); requestAnimationFrame(raf); })();
+      if (INTRO) {   // the page holds still under the intro, then scrolls again
+        lenis.stop();
+        var free = function () { lenis.start(); };
+        document.addEventListener('frens:intro-done', free); setTimeout(free, 9500);
+      }
     }
+    if (INTRO) { try { history.scrollRestoration = 'manual'; } catch (e) {} window.scrollTo(0, 0); }
     document.addEventListener('click', function (e) {
       var a = e.target.closest('a[href^="#"]'); if (!a) return;
       var id = a.getAttribute('href'); if (id.length < 2) return;
@@ -60,18 +67,39 @@
     var h = $('[data-split]'); if (!h) return;
     if (F.reduced || !hasGsap) return;
     splitWords(h);
-    var tl = gsap.timeline({ id: 'hero', defaults: { ease: 'power4.out' } });
-    tl.from('.kick', { y: 16, autoAlpha: 0, duration: .8 }, .1)
-      .from('.h-xl .w>span', { yPercent: 115, duration: 1.15, stagger: .055 }, .2)
-      .from('.lead', { y: 24, autoAlpha: 0, duration: .9 }, .65)
-      .from('.cta .btn', { y: 18, autoAlpha: 0, duration: .8, stagger: .08 }, .8)
-      .from('.strip .cell', { y: 20, autoAlpha: 0, duration: .8, stagger: .1 }, .95)
-      .from('.scroll-cue', { autoAlpha: 0, duration: .8 }, 1.3);
-    // safety net: whatever interrupts the intro (a slow first frame, a refresh), the hero always ends fully visible
-    var settle = function () { gsap.set('.kick,.lead,.cta .btn,.strip .cell,.scroll-cue,.h-xl .w>span', { clearProps: 'opacity,visibility,transform' }); };
+    // built paused (the from-states apply now, so nothing flashes under the intro); it plays when the hero is revealed
+    var tl = gsap.timeline({ id: 'hero', paused: true, defaults: { ease: 'power4.out' } });
+    tl.from('.h-xl .w>span', { yPercent: 115, rotate: 4, duration: 1.15, stagger: .055 }, .08)
+      .from('.lead', { y: 24, autoAlpha: 0, duration: .9 }, .5)
+      .from('.cta .btn', { y: 18, autoAlpha: 0, duration: .8, stagger: .08 }, .66)
+      .from('.strip .cell', { y: 20, autoAlpha: 0, duration: .8, stagger: .1 }, .8)
+      .from('.scroll-cue', { autoAlpha: 0, duration: .8 }, 1.15);
+    gsap.set('.cta .btn', { transition: 'none' });   // their hover transitions would drag behind the entrance
+    // safety net: whatever interrupts the entrance (a slow first frame, a refresh), the hero always ends fully visible
+    var settle = function () { gsap.set('.lead,.cta .btn,.strip .cell,.scroll-cue,.h-xl .w>span', { clearProps: 'opacity,visibility,transform,transition' }); };
     tl.eventCallback('onComplete', settle);
-    setTimeout(function () { if (tl.progress() < 1) tl.progress(1); settle(); }, 3200);
+    var started = false;
+    var go = function () { if (started) return; started = true; tl.play(0); setTimeout(function () { if (tl.progress() < 1) tl.progress(1); settle(); }, 3200); };
+    if (INTRO && !window.__frensReveal) { document.addEventListener('frens:reveal', go); setTimeout(go, 9500); } else go();
     gsap.to('.hero-in', { yPercent: -10, autoAlpha: .25, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+  }
+
+  // ------------------------------------------------------------ the frens look at your cursor (mouse and trackpad only)
+  function initLook() {
+    if (F.reduced || !window.matchMedia || !matchMedia('(hover: hover) and (pointer: fine)').matches || !('IntersectionObserver' in window)) return;
+    var on = new Set(), px = innerWidth / 2, py = innerHeight / 3, pend = false;
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) on.add(e.target); else on.delete(e.target); }); });
+    var watch = function () { $$('[data-av][data-done]').forEach(function (el) { if (el.__look) return; var g = el.querySelector('.av-look'); if (!g) return; el.__look = g; io.observe(el); }); };
+    var paint = F.paintAvatars; F.paintAvatars = function (r) { paint(r); watch(); };
+    watch();
+    var tick = function () {
+      pend = false;
+      on.forEach(function (el) {
+        var r = el.getBoundingClientRect(), dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 220);
+        el.__look.style.transform = 'translate(' + (dx / d * 9 * k).toFixed(2) + 'px,' + (dy / d * 6.5 * k).toFixed(2) + 'px)';
+      });
+    };
+    window.addEventListener('pointermove', function (e) { px = e.clientX; py = e.clientY; if (!pend) { pend = true; requestAnimationFrame(tick); } }, { passive: true });
   }
 
   // ------------------------------------------------------------ the thread: each section is a message that types itself in
@@ -351,7 +379,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     // each part starts on its own: one failing part never takes the others down
     var run = function (name, fn) { try { fn(); } catch (e) { console.error('[frens] ' + name + ':', e); } };
-    run('avatars', function () { F.paintAvatars(); });
+    run('avatars', function () { F.paintAvatars(); }); run('look', initLook);
     run('scroll', initScroll); run('hero', initHero);
     run('how', initHow); run('thread', initThread); run('nav', initNav);   // the pin first, so later triggers measure with its spacer
     F.on('market', function (M) { run('marquee', function () { marquee(M); }); run('strip', function () { heroStrip(M); }); run('board', function () { board(M); }); });
