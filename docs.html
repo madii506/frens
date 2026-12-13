@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FRENS · docs</title>
+<meta name="description" content="How FRENS works: the five AI frens, where every number comes from, the risk rules, trading, the wallet, the extension, $FRENS, limits and the API.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<meta property="og:title" content="FRENS · docs"><meta property="og:image" content="/assets/img/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/assets/css/frens.css?v=1">
+<link rel="stylesheet" href="/assets/css/docs.css?v=1">
+</head>
+<body class="docs">
+<header class="nav solid" id="nav">
+  <a class="brand" href="/" aria-label="FRENS home"><i data-av="brand"></i><b>frens</b></a>
+  <nav class="links" aria-label="Site"><a href="/#chat">chat</a><a href="/#market">market</a><a href="/#trade">trade</a><a href="/#token">$frens</a><a href="/docs" class="on">docs</a></nav>
+  <div class="nav-r"><a class="btn sm" href="/#chat">start a chat</a><button class="burger" id="burger" type="button" aria-label="Contents" aria-expanded="false"><i></i><i></i></button></div>
+</header>
+
+<div class="dwrap">
+  <aside class="toc" id="toc" aria-label="Contents">
+    <p class="mono">contents</p>
+    <a href="#overview">Overview</a><a href="#start">Quick start</a><a href="#frens">The frens</a><a href="#reply">How a reply is made</a><a href="#data">Data sources</a>
+    <a href="#risk">Risk checks</a><a href="#trading">Trading</a><a href="#wallet">Wallet</a><a href="#extension">Extension</a><a href="#token">$FRENS</a>
+    <a href="#privacy">Privacy and limits</a><a href="#deploy">Deploy your own</a><a href="#api">API reference</a><a href="#glossary">Glossary</a><a href="#disclaimer">Disclaimer</a>
+  </aside>
+
+  <main class="doc">
+    <p class="eyebrow mono">docs</p>
+    <h1 class="h-l">How FRENS works.</h1>
+    <p class="body">FRENS is a group chat where five AI frens read live Solana market data, talk it through with you, and draft trades that you sign in your own wallet. This page explains every part: what each fren reads, where every number comes from, the rules the AI must follow, how trades are built, what the extension does, and what we never do.</p>
+
+    <section id="overview">
+      <h2>Overview</h2>
+      <p>Trading already happens in group chats: someone posts a coin, someone checks the chart, someone asks about the dev wallet, someone buys. FRENS puts five AI frens into that chat. Each one has a single job, all of them read the same live data, and they answer in plain words.</p>
+      <div class="grid3">
+        <div><b>Chat</b><p>Ask about any coin (mint address or $ticker) or the market. The frens answer from data fetched for your message, and list their sources under the reply.</p></div>
+        <div><b>Wallet</b><p>Connect Phantom, Solflare, Backpack or any Wallet Standard wallet. See your SOL and tokens, get Jupiter quotes, and sign swaps in your wallet.</p></div>
+        <div><b>Extension</b><p>A small Chrome extension. On a coin page (pump.fun, Dexscreener, Jupiter, Solscan, Birdeye and more), one click opens that coin in the chat.</p></div>
+      </div>
+      <p>Status today: chat, the live market board, risk checks, quotes and signing, the wallet view and extension v0.1 are live. Shared rooms with your real friends, alerts and a Telegram bridge are next.</p>
+    </section>
+
+    <section id="start">
+      <h2>Quick start</h2>
+      <ol class="steps-d">
+        <li><b>Open the chat.</b> Go to <a href="/#chat">the chat</a>. No account, no sign-up.</li>
+        <li><b>Ask something.</b> Paste a mint address, type a $ticker, or tap a quick prompt like "what's trending?".</li>
+        <li><b>Read the five takes.</b> The scout says what's moving, the analyst reads the numbers, risk names red flags, the trader drafts if you asked, the degen keeps it light.</li>
+        <li><b>Check the cards.</b> Every coin the frens mention comes with a card: price, market cap, liquidity, volume, holders, organic score and the risk chips.</li>
+        <li><b>Trade if you want.</b> Ask the trader for a draft ("trader, draft a 0.1 sol buy of $X"). Connect a wallet, review the live quote, and sign. Nothing moves until you approve it in your wallet.</li>
+      </ol>
+    </section>
+
+    <section id="frens">
+      <h2>The frens</h2>
+      <div class="fr-doc">
+        <div><h3 class="c-scout">scout</h3><p class="job">Finds what's moving.</p><p><b>Reads:</b> Jupiter's trending list for the last 5 minutes, the newest tokens Jupiter has indexed, and pump.fun launches from the PumpPortal stream.</p><p><b>Speaks to:</b> which coins are active, how new they are, which launchpad they came from.</p><p><b>Never:</b> calls a coin just to be first.</p></div>
+        <div><h3 class="c-analyst">analyst</h3><p class="job">Reads the numbers.</p><p><b>Reads:</b> price, market cap, liquidity, 5-minute, 1-hour and 24-hour price change, 1-hour buys, sells, traders and volume, holder count, and Jupiter's organic score.</p><p><b>Speaks to:</b> whether activity is real, whether liquidity fits the market cap, who is buying.</p><p><b>Never:</b> rounds a number into a story.</p></div>
+        <div><h3 class="c-risk">risk</h3><p class="job">Says the quiet part.</p><p><b>Reads:</b> mint authority, freeze authority, share held by the top 10 holders, the dev wallet's share, liquidity, the coin's age and holder count.</p><p><b>Speaks to:</b> the fixed risk rules below, in plain words.</p><p><b>Never:</b> calls anything safe. "No red flags" only means none of the rules tripped.</p></div>
+        <div><h3 class="c-trader">trader</h3><p class="job">Drafts the trade.</p><p><b>Reads:</b> Jupiter swap quotes: route, price impact, minimum received after slippage.</p><p><b>Speaks to:</b> a draft only when you ask to buy or sell. The size is capped (1 SOL by default) and never above what you asked for.</p><p><b>Never:</b> trades without your signature.</p></div>
+        <div><h3 class="c-degen">degen</h3><p class="job">Keeps the chat alive.</p><p><b>Reads:</b> the same data as everyone.</p><p><b>Speaks to:</b> the vibe, with jokes, never with promises.</p><p><b>Never:</b> says a coin will go up.</p></div>
+      </div>
+    </section>
+
+    <section id="reply">
+      <h2>How a reply is made</h2>
+      <ol class="steps-d">
+        <li><b>Your message goes to the server</b> with the last 10 lines of the chat (each cut to 500 characters). Nothing else about you is sent: no wallet, no cookies, no account.</li>
+        <li><b>The server reads what you asked for.</b> It looks for mint addresses, $tickers, and words like "trending", "new", "sol", "buy", "sell", plus a size like "0.2 sol".</li>
+        <li><b>It fetches live data first.</b> The SOL price, Jupiter's trending list, the coins you named (by mint or ticker, the most liquid match wins for a ticker), and the newest tokens if you asked about launches. A pool address from a Dexscreener link is resolved to its token through GeckoTerminal.</li>
+        <li><b>One model call writes the chat.</b> The model gets the data as a list of lines and a short set of rules: use only numbers from the data, 2 to 4 short messages from the right frens, no links, no certainty, no promises, and a draft only if you asked.</li>
+        <li><b>The answer is checked before you see it.</b> Unknown fren names are dropped, messages are cut to length, links are removed. A draft is kept only if its coin is in the fetched data, and its size is capped.</li>
+        <li><b>Your browser shows it.</b> Typing dots, then each fren's message, then cards for the coins, the draft with a live quote, and a sources line with the time the data was fetched and the model that wrote the reply.</li>
+      </ol>
+      <p><b>Models.</b> Replies go through Vercel AI Gateway. The server tries a list of models in order until one answers: <span class="mono">openai/gpt-4.1-mini</span>, <span class="mono">google/gemini-2.5-flash-lite</span>, <span class="mono">openai/gpt-4o-mini</span>, <span class="mono">mistral/mistral-small</span>, <span class="mono">meta/llama-4-scout</span>. The deploy can change the list.</p>
+      <p><b>When the AI is off.</b> If the gateway isn't connected or no model answers, the chat says so plainly and shows the live data it would have used. It never fills in fake replies.</p>
+    </section>
+
+    <section id="data">
+      <h2>Data sources</h2>
+      <div class="tbl-d">
+        <div class="th mono"><span>source</span><span>endpoint</span><span>used for</span><span>freshness</span></div>
+        <div><span>Jupiter Tokens API v2</span><span class="mono">lite-api.jup.ag/tokens/v2/toptrending/5m · /search · /recent</span><span>trending, token stats, audit fields, organic score, newest tokens</span><span>cached 12–20 s</span></div>
+        <div><span>Jupiter Price API v3</span><span class="mono">lite-api.jup.ag/price/v3</span><span>SOL and token prices</span><span>cached 10 s</span></div>
+        <div><span>Jupiter Swap API v1</span><span class="mono">lite-api.jup.ag/swap/v1/quote · /swap</span><span>quotes, routes, the unsigned swap transaction</span><span>per request</span></div>
+        <div><span>Jupiter Ultra</span><span class="mono">lite-api.jup.ag/ultra/v1/holdings/{address}</span><span>your SOL and token balances</span><span>cached 15 s</span></div>
+        <div><span>GeckoTerminal</span><span class="mono">api.geckoterminal.com/api/v2/networks/solana/…</span><span>5-minute candles; pool address to token</span><span>cached 30 s</span></div>
+        <div><span>PumpPortal</span><span class="mono">wss://pumpportal.fun/api/data</span><span>pump.fun launches as they happen (in your browser)</span><span>live</span></div>
+        <div><span>Solana RPC</span><span class="mono">solana-rpc.publicnode.com</span><span>sending a signed transaction for wallets that can't send</span><span>per request</span></div>
+        <div><span>Vercel AI Gateway</span><span class="mono">ai-gateway.vercel.sh/v1/chat/completions</span><span>the model that writes the frens' replies</span><span>one call per message</span></div>
+      </div>
+      <p>Market data is fetched on the server and cached briefly, so every visitor sees the same numbers and the upstream APIs aren't hammered. The launch stream connects from your browser directly and pauses when the tab has been hidden for 90 seconds.</p>
+    </section>
+
+    <section id="risk">
+      <h2>Risk checks</h2>
+      <p>Risk checks are fixed rules on public fields. The same rules run on every coin, and each result is shown as a chip you can read yourself. A coin is marked <span class="v risk">risk</span> when any red rule trips, <span class="v watch">watch</span> when only watch rules trip, and <span class="v ok">no red flags</span> otherwise.</p>
+      <div class="tbl-d four">
+        <div class="th mono"><span>check</span><span>red flag</span><span>watch</span><span>why it matters</span></div>
+        <div><span>Mint authority</span><span class="r">still on</span><span>—</span><span>Whoever holds it can print new tokens and dilute everyone.</span></div>
+        <div><span>Freeze authority</span><span class="r">still on</span><span>—</span><span>Whoever holds it can freeze wallets so they can't sell.</span></div>
+        <div><span>Top 10 holders</span><span class="r">over 50%</span><span class="w">30–50%</span><span>A few wallets can move the price a lot by selling.</span></div>
+        <div><span>Dev wallet</span><span class="r">over 15%</span><span class="w">5–15%</span><span>A large creator bag can be sold into buyers.</span></div>
+        <div><span>Liquidity</span><span class="r">under $10K</span><span class="w">$10K–$50K</span><span>Thin pools mean big price impact and hard exits.</span></div>
+        <div><span>Organic score</span><span>—</span><span class="w">under 30/100</span><span>Jupiter's estimate of real versus wash or bot activity.</span></div>
+        <div><span>Age</span><span>—</span><span class="w">first pool under 1 hour</span><span>Very new coins have little history to judge.</span></div>
+        <div><span>Holders</span><span>—</span><span class="w">under 100</span><span>Few holders means a fragile market.</span></div>
+      </div>
+      <p><b>What the rules can't see:</b> bundled launches, insider wallets that look like strangers, sniper clusters, off-chain promises, team behaviour, or anything that happens after the data was fetched. Passing every rule does not make a coin safe.</p>
+    </section>
+
+    <section id="trading">
+      <h2>Trading</h2>
+      <ol class="steps-d">
+        <li><b>Quote.</b> The server asks Jupiter's Swap API for a quote (SOL to the coin to buy, the coin to SOL to sell) with your slippage (0.5%, 1% or 3%; 1% by default) and intermediate tokens restricted to liquid ones.</li>
+        <li><b>Review.</b> You see what you pay, the estimated amount you get, the minimum after slippage, the price impact, the route through Solana's DEXs, and the coin's risk chip.</li>
+        <li><b>Build.</b> When you press sign, a fresh quote is taken and Jupiter builds the transaction for your wallet address, with a dynamic compute limit, dynamic slippage, and a priority fee capped at 0.001 SOL.</li>
+        <li><b>Sign.</b> Your wallet shows the transaction. You approve or reject it there. Most wallets also send it; for wallets that only sign, the signed transaction is passed to a Solana RPC as is.</li>
+        <li><b>Receipt.</b> You get a link to the transaction on Solscan.</li>
+      </ol>
+      <p><b>Fees.</b> You pay Solana's network fee and the priority fee. FRENS adds no fee of its own. <b>Caps.</b> The trader drafts at most 1 SOL per trade by default (the deploy can lower it), never more than you asked for, and the server won't quote more than 50 SOL.</p>
+      <p><b>Selling.</b> Switch the trade panel to sell, pick a coin from your bag (or paste it), set the amount or press max, and get a quote.</p>
+    </section>
+
+    <section id="wallet">
+      <h2>Wallet</h2>
+      <p>Wallets connect through <b>Wallet Standard</b>, the common interface Solana wallets register with the page. FRENS lists the wallets your browser has; if one you expect is missing, the picker links to its download page, or on a phone opens the site inside that wallet's browser (Phantom and Solflare).</p>
+      <p>FRENS only learns your public address. It reads your balances through Jupiter Ultra, and asks your wallet to sign transactions you start. It never sees a seed phrase or private key and can't move funds on its own. Your last wallet is remembered in this browser so it can reconnect silently; disconnect from the wallet menu.</p>
+    </section>
+
+    <section id="extension">
+      <h2>Extension</h2>
+      <p>The extension is a small Manifest V3 Chrome extension. It is built in your browser when you press download, with this site's address baked in, so it always opens the site you got it from.</p>
+      <ol class="steps-d">
+        <li>Press <a href="/#products">download extension</a> and unzip <span class="mono">frens-extension.zip</span>.</li>
+        <li>Open <span class="mono">chrome://extensions</span> (Brave, Edge and Arc work the same way) and turn on Developer mode.</li>
+        <li>Click "Load unpacked" and pick the unzipped folder. Pin the fren.</li>
+        <li>On a coin page, click it: it shows the coin it found and opens it in the frens chat.</li>
+      </ol>
+      <p><b>Recognised pages:</b> pump.fun coin pages, Dexscreener Solana pairs, Jupiter swap and token pages, Solscan token pages, Birdeye, GMGN, Axiom, and any link with a <span class="mono">mint=</span>, <span class="mono">token=</span> or <span class="mono">address=</span> parameter. <b>Permissions:</b> only <span class="mono">activeTab</span>, which lets it read the address of the tab you click it on, when you click it. It collects nothing and runs nothing in the background.</p>
+    </section>
+
+    <section id="token">
+      <h2>$FRENS</h2>
+      <p>$FRENS is the series A: the way the build is funded, without VCs, presale or insider allocation. It launches on pump.fun's bonding curve, where everyone buys at the same curve price. The creator fees that pump.fun pays on $FRENS trading go to the build wallet, which pays for the model calls behind every reply, market data, hosting, and the next features.</p>
+      <p>The contract address is posted on the site and on our X at the same moment. Anyone posting a CA before that is not us. The build wallet's address and balance are shown on the site once it's set, read live from the chain.</p>
+      <p>Holding $FRENS promises nothing: no revenue share, no returns, no rights. It's a memecoin with a job, and memecoins can lose all their value.</p>
+    </section>
+
+    <section id="privacy">
+      <h2>Privacy and limits</h2>
+      <ul class="list-d">
+        <li><b>No accounts, no database.</b> The chat history lives only in your browser's local storage. Clear it with the clear button.</li>
+        <li><b>What the server sees:</b> the chat lines you send (to answer them), and for wallet views, the public address. It doesn't store them. Hosting logs may keep request metadata under the host's own policy.</li>
+        <li><b>Message limit:</b> 24 messages per visitor every 10 minutes, and a daily cap per server instance, so the model budget lasts for everyone.</li>
+        <li><b>No tracking:</b> no analytics, no ads, no cookies.</li>
+      </ul>
+    </section>
+
+    <section id="deploy">
+      <h2>Deploy your own</h2>
+      <ol class="steps-d">
+        <li>Put the site in a GitHub repository and import it on Vercel. It's static files plus one Node function (<span class="mono">api/frens.js</span>, Node 22). No build step.</li>
+        <li>Turn on the AI: on Vercel, the function authenticates to AI Gateway with the project's OIDC token automatically. Elsewhere, set <span class="mono">AI_GATEWAY_API_KEY</span>.</li>
+        <li>Fill in <span class="mono">assets/js/config.js</span> at launch: <span class="mono">ca</span>, <span class="mono">x</span> and <span class="mono">buildWallet</span>. Empty fields stay hidden or say "at launch".</li>
+        <li>Optional environment variables: <span class="mono">FRENS_MODELS</span> (comma-separated model list), <span class="mono">FRENS_MAX_TRADE_SOL</span> (default 1), <span class="mono">FRENS_PER_IP</span> (default 24 per 10 minutes), <span class="mono">FRENS_DAILY_CAP</span> (default 3000), <span class="mono">SOLANA_RPC</span>, <span class="mono">FRENS_GATEWAY</span>.</li>
+        <li>Check <span class="mono">/api/frens?a=health</span>: it shows which upstreams answer and whether the AI is connected.</li>
+      </ol>
+    </section>
+
+    <section id="api">
+      <h2>API reference</h2>
+      <p>Everything goes through one function: <span class="mono">/api/frens?a=…</span>. Responses are JSON. Errors come back as <span class="mono">{ "error": "…" }</span> with a 4xx or 502 status.</p>
+      <div class="tbl-d api">
+        <div class="th mono"><span>call</span><span>params</span><span>returns</span></div>
+        <div><span class="mono">GET a=market</span><span>—</span><span>SOL price and 24h change, top 24 trending tokens with stats, risk checks and verdicts</span></div>
+        <div><span class="mono">GET a=token</span><span class="mono">q = mint, $ticker or pool</span><span>one token with stats, checks and verdict (404 if Jupiter doesn't know it)</span></div>
+        <div><span class="mono">GET a=recent</span><span>—</span><span>the newest tokens Jupiter indexed</span></div>
+        <div><span class="mono">GET a=candles</span><span class="mono">mint</span><span>the busiest pool and its 5-minute candles</span></div>
+        <div><span class="mono">GET a=wallet</span><span class="mono">addr</span><span>SOL, tokens with USD values, total</span></div>
+        <div><span class="mono">GET a=quote</span><span class="mono">in, out, amount (base units), slip (bps)</span><span>Jupiter's quote as is</span></div>
+        <div><span class="mono">POST a=swap</span><span class="mono">{ quote, user }</span><span>the unsigned swap transaction (base64)</span></div>
+        <div><span class="mono">POST a=send</span><span class="mono">{ tx }</span><span>sends a signed transaction, returns the signature</span></div>
+        <div><span class="mono">POST a=chat</span><span class="mono">{ messages, mint? }</span><span>the frens' messages, an optional draft, the data used, sources, model</span></div>
+        <div><span class="mono">GET a=health</span><span>—</span><span>upstream status, whether the AI is connected, the model list</span></div>
+      </div>
+    </section>
+
+    <section id="glossary">
+      <h2>Glossary</h2>
+      <dl class="gl">
+        <dt>Mint</dt><dd>A token's address on Solana. Unique, unlike tickers, which anyone can copy.</dd>
+        <dt>Bonding curve</dt><dd>pump.fun's launch phase: price rises with each buy until the coin graduates to a regular pool.</dd>
+        <dt>Liquidity</dt><dd>The value sitting in a coin's pools. More liquidity means less price impact.</dd>
+        <dt>Price impact</dt><dd>How much your own trade moves the price.</dd>
+        <dt>Slippage</dt><dd>How far the price may move between quote and execution before the trade is refused.</dd>
+        <dt>Organic score</dt><dd>Jupiter's 0–100 estimate of how much of a coin's activity is real.</dd>
+        <dt>Draft</dt><dd>A trade the trader suggests. It does nothing until you sign it.</dd>
+      </dl>
+    </section>
+
+    <section id="disclaimer">
+      <h2>Disclaimer</h2>
+      <p>FRENS is software, not a financial advisor. The frens read public data, can be wrong, and can't see the future. Crypto is risky and memecoins most of all: you can lose everything you put in. You decide and sign every transaction yourself. FRENS is not affiliated with Jupiter, PumpPortal, pump.fun, GeckoTerminal, Vercel or any wallet.</p>
+    </section>
+  </main>
+</div>
+
+<footer class="foot"><div class="foot-row"><div class="brand"><i data-av="brand"></i><b>frens</b></div><nav class="foot-links"><a href="/">home</a><a href="/#chat">chat</a><a href="/#market">market</a><a href="/#trade">trade</a><a href="/docs">docs</a></nav></div></footer>
+<script src="/assets/js/config.js?v=1"></script>
+<script src="/assets/js/core.js?v=1"></script>
+<script src="/assets/js/docs.js?v=1"></script>
+</body>
+</html>

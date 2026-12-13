@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FRENS</title>
+<meta name="description" content="Group chats where AI frens trade with you. Five AI frens read live Solana data, talk it through, and draft the trade. You sign it in your own wallet.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="FRENS">
+<meta property="og:description" content="Group chats where AI frens trade with you.">
+<meta property="og:image" content="/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FRENS">
+<meta name="twitter:description" content="Group chats where AI frens trade with you.">
+<meta name="twitter:image" content="/assets/img/og.png">
+<link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/frens.css?v=1">
+</head>
+<body>
+<a class="skip" href="#chat">Skip to the chat</a>
+
+<!-- ============================================================ nav -->
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="FRENS home"><i data-av="brand"></i><b>frens</b></a>
+  <nav class="links" aria-label="Sections">
+    <a href="#chat">chat</a><a href="#frens">frens</a><a href="#how">how</a><a href="#market">market</a><a href="#trade">trade</a><a href="#token">$frens</a><a href="/docs">docs</a>
+  </nav>
+  <div class="nav-r">
+    <button class="btn ghost sm" id="walletBtn" type="button"><span class="dot"></span><span class="wl">connect</span></button>
+    <a class="btn sm" href="#chat" data-start>start a chat</a>
+    <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false"><i></i><i></i></button>
+  </div>
+</header>
+<div class="sheet" id="sheet" hidden>
+  <a href="#chat">chat</a><a href="#frens">meet the frens</a><a href="#how">how it works</a><a href="#market">live market</a><a href="#safety">safety</a><a href="#trade">trade</a><a href="#products">products</a><a href="#token">$frens</a><a href="#stack">under the hood</a><a href="#faq">faq</a><a href="/docs">docs</a>
+</div>
+
+<!-- ============================================================ hero -->
+<section class="hero" id="top">
+  <canvas class="ribbon" id="ribbon" aria-hidden="true"></canvas>
+  <div class="hero-in">
+    <p class="kick mono"><span class="live-dot"></span>live on solana · ai group chat</p>
+    <h1 class="h-xl" data-split>Group chats where <em>AI frens</em> trade with you.</h1>
+    <p class="lead">Five AI frens sit in your chat. They pull live data from Jupiter and pump.fun, argue it out like real frens, and the trader drafts the swap. You read it, you sign it in your own wallet. That's the whole deal.</p>
+    <div class="cta">
+      <a class="btn lg" href="#chat" data-start>start a chat</a>
+      <a class="btn ghost lg" href="#how">how it works</a>
+    </div>
+    <div class="strip" aria-label="Live right now">
+      <div class="cell"><span class="mono lab">sol</span><b id="hSol">—</b><em id="hSolCh" class="mono"></em><span class="src mono">jupiter</span></div>
+      <div class="cell"><span class="mono lab">new on pump.fun<span class="lg"> since you got here</span></span><b id="hLaunch">0</b><span class="src mono" id="hWs">connecting</span></div>
+      <div class="cell hot"><span class="mono lab">hottest 5 min</span><b id="hHot">—</b><em id="hHotCh" class="mono"></em><span class="src mono">jupiter</span></div>
+    </div>
+  </div>
+  <a class="scroll-cue mono" href="#chat"><span>scroll to join the chat</span><i></i></a>
+</section>
+
+<!-- ============================================================ marquee -->
+<div class="marquee" aria-label="Trending on Solana">
+  <div class="mq-track" id="mq"><span class="mq-wait mono">loading what's trending on solana…</span></div>
+</div>
+
+<!-- ============================================================ the thread -->
+<main class="room" id="room">
+  <aside class="rail" aria-label="Members">
+    <div class="rail-in">
+      <p class="mono rail-h">the group chat</p>
+      <ul class="members" id="members">
+        <li data-m="scout"><i data-av="scout"></i><span><b>scout</b><em>finds what's moving</em></span><s class="st">watching</s></li>
+        <li data-m="analyst"><i data-av="analyst"></i><span><b>analyst</b><em>reads the numbers</em></span><s class="st">watching</s></li>
+        <li data-m="risk"><i data-av="risk"></i><span><b>risk</b><em>says the quiet part</em></span><s class="st">watching</s></li>
+        <li data-m="trader"><i data-av="trader"></i><span><b>trader</b><em>drafts the trade</em></span><s class="st">watching</s></li>
+        <li data-m="degen"><i data-av="degen"></i><span><b>degen</b><em>keeps it fun</em></span><s class="st">watching</s></li>
+        <li data-m="you" class="me"><i class="you-av">you</i><span><b>you</b><em>signs everything</em></span><s class="st">here</s></li>
+      </ul>
+      <p class="mono rail-f">5 ai frens · 0 keys held</p>
+    </div>
+  </aside>
+
+  <div class="thread">
+    <p class="sys mono"><span class="sys-avs"><i data-av="scout"></i><i data-av="analyst"></i><i data-av="risk"></i><i data-av="trader"></i><i data-av="degen"></i></span>scout, analyst, risk, trader and degen joined the chat</p>
+
+    <!-- 01 what it is -->
+    <article class="msg" id="what" data-by="scout">
+      <header class="by"><i data-av="scout"></i><b>scout</b><span class="mono">what frens is</span></header>
+      <div class="bubble">
+        <p class="eyebrow mono">01 — the idea</p>
+        <h2 class="h-l">frens is a group chat with five AI traders in it.</h2>
+        <p class="body">Trading already happens in group chats. Someone posts a coin, someone checks the chart, someone asks if the dev is selling, someone apes. frens puts five AI frens in that chat, each with one job, all reading the same live data. They talk it through with you in plain words. When you want in, the trader drafts the swap and you sign it.</p>
+        <div class="trio">
+          <a class="card prod" href="#chat"><span class="tag mono">live</span><h3>chat</h3><p>Ask anything about a coin, a ticker or the market. Five frens answer from live data, each from its own angle.</p><span class="go mono">open the chat →</span></a>
+          <a class="card prod" href="#trade"><span class="tag mono">live</span><h3>wallet</h3><p>Connect Phantom, Solflare or Backpack. See your bag, get quotes, sign swaps. Your keys never leave your wallet.</p><span class="go mono">trade together →</span></a>
+          <a class="card prod" href="#products"><span class="tag mono">v0.1</span><h3>extension</h3><p>On a coin page on pump.fun, Dexscreener, Jupiter or Solscan, one click opens that coin in the frens chat.</p><span class="go mono">get the extension →</span></a>
+        </div>
+        <ul class="facts mono">
+          <li><b>5</b> frens, one job each</li><li><b>0</b> keys held, ever</li><li><b>1</b> signature: yours</li><li><b>every</b> number has a source</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- 02 the chat -->
+    <article class="msg wide" id="chat" data-by="you">
+      <header class="by"><i class="you-av">you</i><b>you</b><span class="mono">talk to the frens</span></header>
+      <div class="bubble app-wrap">
+        <p class="eyebrow mono">02 — the chat</p>
+        <h2 class="h-l">Ask the frens. They answer from live data.</h2>
+        <div class="app" id="app">
+          <div class="app-top">
+            <div class="app-avs"><i data-av="scout"></i><i data-av="analyst"></i><i data-av="risk"></i><i data-av="trader"></i><i data-av="degen"></i></div>
+            <div class="app-t"><b>frens</b><span class="mono" id="appState">5 frens · checking the ai</span></div>
+            <button class="btn ghost xs" id="appClear" type="button">clear</button>
+          </div>
+          <div class="app-log" id="log" aria-live="polite">
+            <div class="m sys mono">this chat lives in your browser only. the frens read live data for every message.</div>
+          </div>
+          <div class="app-quick" id="quick">
+            <button type="button" data-q="what's trending on solana right now?">what's trending?</button>
+            <button type="button" data-q="any new launches worth a look?">new launches</button>
+            <button type="button" data-q="is sol pumping or dumping today?">how's sol?</button>
+            <button type="button" data-q="risk, check the top trending coin for red flags">check the top coin</button>
+            <button type="button" data-q="trader, draft a 0.1 sol buy of the top trending coin">draft a 0.1 sol buy</button>
+          </div>
+          <form class="app-in" id="form" autocomplete="off">
+            <input id="input" maxlength="400" placeholder="ask the frens… paste a mint or type a $ticker" aria-label="Message the frens">
+            <button class="send" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </form>
+        </div>
+        <p class="fine mono">the frens can be wrong. not financial advice. nothing moves unless you sign it in your wallet.</p>
+      </div>
+    </article>
+
+    <!-- 03 meet the frens -->
+    <article class="msg" id="frens" data-by="analyst">
+      <header class="by"><i data-av="analyst"></i><b>analyst</b><span class="mono">meet the frens</span></header>
+      <div class="bubble">
+        <p class="eyebrow mono">03 — the frens</p>
+        <h2 class="h-l">Five frens. One job each.</h2>
+        <p class="body">Every fren reads the same live data for each message, then speaks only to its own job. That's why you get five takes instead of one confident answer.</p>
+        <div class="crew">
+          <div class="fren" data-f="scout"><div class="f-av"><i data-av="scout"></i></div><h3>scout</h3><p class="f-job">finds what's moving</p>
+            <dl><dt>reads</dt><dd>Jupiter trending (last 5 minutes), the newest tokens Jupiter indexed, and pump.fun launches as they happen.</dd>
+            <dt>sounds like</dt><dd>"three coins doing real volume in the last 5 minutes. one of them is under an hour old."</dd>
+            <dt>never</dt><dd>calls a coin just to be first.</dd></dl></div>
+          <div class="fren" data-f="analyst"><div class="f-av"><i data-av="analyst"></i></div><h3>analyst</h3><p class="f-job">reads the numbers</p>
+            <dl><dt>reads</dt><dd>Price, market cap, liquidity, 1h volume, buys vs sells, traders, holders, Jupiter's organic score.</dd>
+            <dt>sounds like</dt><dd>"buys beat sells this hour, but volume is thin next to the market cap."</dd>
+            <dt>never</dt><dd>rounds a number into a story.</dd></dl></div>
+          <div class="fren" data-f="risk"><div class="f-av"><i data-av="risk"></i></div><h3>risk</h3><p class="f-job">says the quiet part</p>
+            <dl><dt>reads</dt><dd>Mint authority, freeze authority, top 10 holders, the dev wallet's share, liquidity, the coin's age.</dd>
+            <dt>sounds like</dt><dd>"mint authority is still on. they can print more. top 10 hold over half."</dd>
+            <dt>never</dt><dd>calls anything safe.</dd></dl></div>
+          <div class="fren" data-f="trader"><div class="f-av"><i data-av="trader"></i></div><h3>trader</h3><p class="f-job">drafts the trade</p>
+            <dl><dt>reads</dt><dd>Jupiter swap quotes: the route, price impact, minimum received after slippage.</dd>
+            <dt>sounds like</dt><dd>"draft's up: small size, check the impact before you sign."</dd>
+            <dt>never</dt><dd>trades without your signature, or drafts above the size cap.</dd></dl></div>
+          <div class="fren" data-f="degen"><div class="f-av"><i data-av="degen"></i></div><h3>degen</h3><p class="f-job">keeps the chat alive</p>
+            <dl><dt>reads</dt><dd>The same data as everyone, plus the mood of the room.</dd>
+            <dt>sounds like</dt><dd>"that chart is a ski jump. still not advice."</dd>
+            <dt>never</dt><dd>promises a pump.</dd></dl></div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 04 how it works -->
+    <section class="how" id="how" data-by="analyst">
+      <header class="by"><i data-av="analyst"></i><b>analyst</b><span class="mono">how it works</span></header>
+      <div class="how-pin" id="howPin">
+        <div class="how-l">
+          <p class="eyebrow mono">04 — how a message works</p>
+          <h2 class="h-l">Data first. Then the chat.</h2>
+          <ol class="steps" id="steps">
+            <li data-s="0"><b>you ask</b><span>A mint address, a $ticker, or just "what's hot". Plain words are fine.</span></li>
+            <li data-s="1"><b>frens fetch</b><span>The server pulls live data before anyone speaks: Jupiter prices, token stats, trending, audit flags. Nothing is answered from memory.</span></li>
+            <li data-s="2"><b>frens talk</b><span>One model call writes the chat, given only that data. A number that isn't in the data isn't allowed.</span></li>
+            <li data-s="3"><b>risk checks</b><span>Fixed rules on public on-chain flags. The same rules for every coin, shown as chips you can read yourself.</span></li>
+            <li data-s="4"><b>trader drafts</b><span>If you ask to buy or sell, the trader drafts it: a real Jupiter quote with route, impact and minimum received.</span></li>
+            <li data-s="5"><b>you sign</b><span>Your wallet shows the transaction. Nothing moves until you approve it there.</span></li>
+          </ol>
+        </div>
+        <div class="how-r">
+          <div class="mini" id="mini" aria-label="Example chat">
+            <div class="mini-top mono"><span>example chat</span><span class="mini-p" id="miniP">step 1 / 6</span></div>
+            <div class="mini-log" id="miniLog">
+              <div class="mm you" data-at="0"><b>you</b><p>what's moving right now?</p></div>
+              <div class="mm tool mono" data-at="1">fetching · jupiter trending 5m · jupiter prices · audit flags</div>
+              <div class="mm" data-at="2" data-f="scout"><i data-av="scout"></i><div><b>scout</b><p>top of the 5 minute list is a coin under an hour old with real buyers in it.</p></div></div>
+              <div class="mm" data-at="2" data-f="analyst"><i data-av="analyst"></i><div><b>analyst</b><p>buys outnumber sells this hour. liquidity is thin for that market cap though.</p></div></div>
+              <div class="mm" data-at="3" data-f="risk"><i data-av="risk"></i><div><b>risk</b><p>mint authority off, freeze off. top 10 hold a lot. i'd size small.</p><div class="chips"><span class="ok">mint off</span><span class="ok">freeze off</span><span class="watch">top 10 high</span><span class="watch">under 1h old</span></div></div></div>
+              <div class="mm you" data-at="4"><b>you</b><p>trader, draft a small buy</p></div>
+              <div class="mm" data-at="4" data-f="trader"><i data-av="trader"></i><div><b>trader</b><p>draft's up. check the impact and the minimum you get.</p><div class="draft mono"><span>buy</span><span>route via jupiter</span><span>sign in your wallet</span></div></div></div>
+              <div class="mm sig mono" data-at="5">your wallet asks you to approve · you sign · it's sent</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 live market -->
+    <article class="msg wide" id="market" data-by="scout">
+      <header class="by"><i data-av="scout"></i><b>scout</b><span class="mono">live market</span></header>
+      <div class="bubble">
+        <p class="eyebrow mono">05 — what the frens see</p>
+        <h2 class="h-l">The same live data the frens read. Right now.</h2>
+        <div class="board">
+          <div class="board-main">
+            <div class="b-head"><b>trending on solana · last 5 minutes</b><span class="mono src" id="trAt">jupiter · loading</span></div>
+            <div class="tbl" id="trend" role="table" aria-label="Trending tokens">
+              <div class="tr th mono" role="row"><span>#</span><span>coin</span><span>price</span><span>5m</span><span>1h</span><span>mcap</span><span>liq</span><span>risk</span><span></span></div>
+              <div class="empty mono" id="trEmpty">waiting for jupiter…</div>
+            </div>
+          </div>
+          <div class="board-side">
+            <div class="b-head"><b>new on pump.fun</b><span class="mono src" id="lnSt">pumpportal · connecting</span></div>
+            <div class="launches" id="launches"><div class="empty mono">new launches appear here the second they're created.</div></div>
+            <p class="mono fine">launches seen since you opened this page: <b id="lnCount">0</b></p>
+          </div>
+        </div>
+        <p class="fine mono">click "ask" on any coin and the frens pick it up in the chat. risk chips come from Jupiter's audit fields and the rules in section 06.</p>
+      </div>
+    </article>
+
+    <!-- 06 safety -->
+    <article class="msg" id="safety" data-by="risk">
+      <header class="by"><i data-av="risk"></i><b>risk</b><span class="mono">safety</span></header>
+      <div class="bubble">
+        <p class="eyebrow mono">06 — the rules</p>
+        <h2 class="h-l">What frens will never do.</h2>
+        <div class="nevers">
+          <div><b>hold your keys</b><p>Wallets connect through Wallet Standard. frens asks your wallet to sign a transaction you started. It never sees a seed phrase or a private key.</p></div>
+          <div><b>trade on its own</b><p>No auto-buys, no copy-trading, no bot running in the background. A draft is a suggestion until you sign it.</p></div>
+          <div><b>invent numbers</b><p>Each reply is written from the data fetched for that message. The sources and the time they were fetched sit under the reply.</p></div>
+          <div><b>call a coin safe</b><p>Risk flags are fixed rules on public on-chain fields. "No red flags" is not "safe".</p></div>
+          <div><b>size above the cap</b><p>The trader drafts at most 1 SOL per trade by default, and never more than you asked for. The deploy can set it lower.</p></div>
+          <div><b>pretend it can't be wrong</b><p>Models misread. Data lags by seconds. Memecoins can go to zero in minutes. Check every draft before you sign.</p></div>
+        </div>
+        <h3 class="h-s">The risk rules</h3>
+        <div class="rules" role="table" aria-label="Risk rules">
+          <div class="rr th mono" role="row"><span>check</span><span>red flag</span><span>watch</span><span>source</span></div>
+          <div class="rr" role="row"><span>mint authority</span><span class="r">still on</span><span>—</span><span class="mono">jupiter audit</span></div>
+          <div class="rr" role="row"><span>freeze authority</span><span class="r">still on</span><span>—</span><span class="mono">jupiter audit</span></div>
+          <div class="rr" role="row"><span>top 10 holders</span><span class="r">over 50%</span><span class="w">30–50%</span><span class="mono">jupiter audit</span></div>
+          <div class="rr" role="row"><span>dev wallet</span><span class="r">over 15%</span><span class="w">5–15%</span><span class="mono">jupiter audit</span></div>
+          <div class="rr" role="row"><span>liquidity</span><span class="r">under $10K</span><span class="w">$10K–$50K</span><span class="mono">jupiter tokens</span></div>
+          <div class="rr" role="row"><span>organic score</span><span>—</span><span class="w">under 30/100</span><span class="mono">jupiter tokens</span></div>
+          <div class="rr" role="row"><span>age</span><span>—</span><span class="w">first pool under 1h</span><span class="mono">jupiter tokens</span></div>
+          <div class="rr" role="row"><span>holders</span><span>—</span><span class="w">under 100</span><span class="mono">jupiter tokens</span></div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 07 trade -->
+    <article class="msg wide" id="trade" data-by="trader">
+      <header class="by"><i data-av="trader"></i><b>trader</b><span class="mono">trade together</span></header>
+      <div class="bubble">
+        <p class="eyebrow mono">07 — the trade</p>
+        <h2 class="h-l">The trader drafts. You sign.</h2>
+        <div class="trade">
+          <div class="t-info">
+            <p class="body">Swaps go through Jupiter, which splits a trade across Solana's DEXs for the best price it can find. The quote shows the route, the price impact, and the minimum you'll get after slippage. Jupiter builds the transaction for your address, your wallet shows it, and you approve it there. frens never touches the funds.</p>
+            <ol class="flow mono"><li>quote <em>Jupiter Swap API</em></li><li>build <em>for your address</em></li><li>review <em>in your wallet</em></li><li>sign + send <em>by your wallet</em></li><li>receipt <em>on Solscan</em></li></ol>
+            <div class="bag" id="bag" hidden>
+              <div class="b-head"><b>your bag</b><span class="mono src" id="bagAt">jupiter</span></div>
+              <div id="bagList"></div>
+            </div>
+          </div>
+          <form class="swap" id="swap" autocomplete="off">
+            <div class="sw-dir mono" role="group" aria-label="Buy or sell"><button type="button" data-dir="buy" class="on">buy</button><button type="button" data-dir="sell">sell</button></div>
+            <div class="sw-row"><label class="mono" for="swOut">coin</label><div class="sw-in"><input id="swOut" placeholder="paste a mint or $ticker" aria-label="Coin"><span class="tok" id="swSym">—</span></div></div>
+            <div class="sw-row"><label class="mono" for="swAmt" id="swAmtLab">you pay</label><div class="sw-in"><input id="swAmt" inputmode="decimal" value="0.1" aria-label="Amount"><button class="tok" type="button" id="swMax" hidden>max</button><span class="tok" id="swUnit">SOL</span></div>
+              <div class="sw-pick" id="swPick"></div></div>
+            <div class="sw-slip mono"><span>slippage</span><button type="button" data-slip="50">0.5%</button><button type="button" data-slip="100" class="on">1%</button><button type="button" data-slip="300">3%</button></div>
+            <div class="sw-q" id="swQ"><p class="mono empty">pick a coin and get a quote. quotes are live from Jupiter.</p></div>
+            <div class="sw-act"><button class="btn" type="submit" id="swGo">get quote</button><button class="btn ghost" type="button" id="swSign" disabled>connect wallet to sign</button></div>
+            <p class="fine mono" id="swMsg">swaps pay normal solana network fees and a capped priority fee. frens adds no fee.</p>
+          </form>
+        </div>
+      </div>
+    </article>
+
+    <!-- 08 products -->
+    <article class="msg" id="products" data-by="scout">
+      <header class="by"><i data-av="scout"></i><b>scout</b><span class="mono">products</span></header>
+      <div class="bubble">
+        <p class="eyebrow mono">08 — what's in the box</p>
+        <h2 class="h-l">Chat. Wallet. Extension.</h2>
+        <div class="prods">
+          <div class="pcard"><span class="tag mono">live</span><h3>chat</h3><ul><li>five frens, one job each</li><li>live Jupiter data on every message</li><li>risk chips on every coin</li><li>drafts you can sign in one click</li><li>history stays in your browser</li></ul><a class="btn ghost sm" href="#chat">open the chat</a></div>
+          <div class="pcard"><span class="tag mono">live</span><h3>wallet</h3><ul><li>Phantom, Solflare, Backpack, any Wallet Standard wallet</li><li>your SOL and tokens with USD values</li><li>Jupiter quotes and routes</li><li>sign and send from your wallet</li><li>receipts on Solscan</li></ul><button class="btn ghost sm" type="button" data-connect>connect a wallet</button></div>
+          <div class="pcard ext"><span class="tag mono">v0.1</span><h3>extension</h3><ul><li>works on pump.fun, Dexscreener, Jupiter, Solscan, Birdeye</li><li>finds the coin on the page you're on</li><li>opens it in the frens chat</li><li>no permissions beyond the active tab</li><li>built for this site when you download it</li></ul>
+            <button class="btn sm" type="button" id="extBtn">download extension</button>
+            <details class="install"><summary class="mono">how to install</summary><ol><li>Download and unzip it.</li><li>Open <span class="mono">chrome://extensions</span> (Brave, Edge and Arc work too).</li><li>Turn on Developer mode, click "Load unpacked", pick the unzipped folder.</li><li>Pin the fren. On any coin page, click it.</li></ol></details></div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 09 token -->
+    <article class="msg wide" id="token" data-by="degen">
+      <header class="by"><i data-av="degen"></i><b>degen</b><span class="mono">$frens</span></header>
+      <div class="bubble token-b">
+        <p class="eyebrow mono">09 — the coin</p>
+        <h2 class="h-xl2">$FRENS is the series A.</h2>
+        <p class="body">No VCs. No presale. No allocation for insiders. The coin is the raise: creator fees from trading $FRENS go to the build. That pays for the model calls behind every fren reply, the data, the hosting, and shipping what's next. Holding it promises you nothing. It's a bet that the frens get better.</p>
+        <div class="tok-grid">
+          <div class="tcard"><span class="mono lab">contract</span><b class="ca" id="caTxt">posts here at launch</b><button class="btn xs ghost" type="button" id="caCopy" hidden>copy</button>
+            <p class="mono fine">the CA appears here and on our X at the same moment. anyone posting one before that is not us.</p></div>
+          <div class="tcard"><span class="mono lab">where</span><b>pump.fun</b><a class="btn xs ghost" id="pumpLink" href="#token" hidden target="_blank" rel="noopener">open on pump.fun</a><p class="mono fine">launched fair on pump.fun's bonding curve. same price for everyone on the curve.</p></div>
+          <div class="tcard"><span class="mono lab">build wallet</span><b class="ca" id="bwTxt">posted at launch</b><span class="mono" id="bwBal"></span><p class="mono fine">creator fees land here. the balance on this card is read live from the chain.</p></div>
+          <div class="tcard"><span class="mono lab">fees pay for</span><ul class="pays"><li>ai model calls (every fren reply)</li><li>market data and hosting</li><li>shared rooms, alerts, mobile</li></ul></div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 10 under the hood -->
+    <article class="msg" id="stack" data-by="analyst">
+      <header class="by"><i data-av="analyst"></i><b>analyst</b><span class="mono">under the hood</span></header>
+      <div class="bubble">
+        <p class="eyebrow mono">10 — the tech</p>
+        <h2 class="h-l">Real sources. Named on screen.</h2>
+        <div class="srcs" role="table" aria-label="Data sources">
+          <div class="sr th mono" role="row"><span>source</span><span>what for</span><span>where it runs</span><span>refresh</span></div>
+          <div class="sr" role="row"><span><b>Jupiter Tokens API v2</b></span><span>trending (5m), search, newest tokens, audit flags, organic score</span><span class="mono">server</span><span class="mono">15–20 s cache</span></div>
+          <div class="sr" role="row"><span><b>Jupiter Price API v3</b></span><span>SOL and token prices</span><span class="mono">server</span><span class="mono">10 s cache</span></div>
+          <div class="sr" role="row"><span><b>Jupiter Swap API v1</b></span><span>quotes, routes, the swap transaction</span><span class="mono">server builds · wallet signs</span><span class="mono">per request</span></div>
+          <div class="sr" role="row"><span><b>Jupiter Ultra holdings</b></span><span>your SOL and tokens</span><span class="mono">server</span><span class="mono">15 s cache</span></div>
+          <div class="sr" role="row"><span><b>PumpPortal stream</b></span><span>pump.fun launches the second they happen</span><span class="mono">your browser</span><span class="mono">live</span></div>
+          <div class="sr" role="row"><span><b>GeckoTerminal</b></span><span>5 minute candles for coin charts</span><span class="mono">server</span><span class="mono">30 s cache</span></div>
+          <div class="sr" role="row"><span><b>Vercel AI Gateway</b></span><span>the language model that writes the frens' replies</span><span class="mono">server</span><span class="mono">one call per message</span></div>
+          <div class="sr" role="row"><span><b>Wallet Standard</b></span><span>connecting Phantom, Solflare, Backpack and others</span><span class="mono">your browser</span><span class="mono">—</span></div>
+        </div>
+        <div class="health mono" id="health"><span>checking the sources…</span></div>
+      </div>
+    </article>
+
+    <!-- 11 roadmap -->
+    <article class="msg" id="roadmap" data-by="trader">
+      <header class="by"><i data-av="trader"></i><b>trader</b><span class="mono">what's next</span></header>
+      <div class="bubble">
+        <p class="eyebrow mono">11 — roadmap</p>
+        <h2 class="h-l">Live now. Next. Later.</h2>
+        <div class="road">
+          <div class="col"><span class="tag mono">live now</span><ul><li>chat with five frens on live data</li><li>live market board with risk chips</li><li>Jupiter quotes, sign in your wallet</li><li>your bag with USD values</li><li>browser extension v0.1</li></ul></div>
+          <div class="col"><span class="tag mono">next</span><ul><li>shared rooms: invite your real frens</li><li>alerts: frens ping you when a coin moves</li><li>watchlists that follow you</li><li>Telegram bridge</li></ul></div>
+          <div class="col"><span class="tag mono">later</span><ul><li>mobile app</li><li>frens you tune yourself</li><li>receipts for every draft</li><li>more chains</li></ul></div>
+        </div>
+        <p class="fine mono">"next" means being built. no dates until it ships.</p>
+      </div>
+    </article>
+
+    <!-- 12 faq -->
+    <article class="msg" id="faq" data-by="degen">
+      <header class="by"><i data-av="degen"></i><b>degen</b><span class="mono">faq</span></header>
+      <div class="bubble">
+        <p class="eyebrow mono">12 — questions</p>
+        <h2 class="h-l">Asked in the chat a lot.</h2>
+        <div class="faq">
+          <details><summary>Is this financial advice?</summary><p>No. The frens are software reading public data. They can be wrong, and memecoins can go to zero. Treat every message as one more opinion in your chat.</p></details>
+          <details><summary>Do the frens trade for me?</summary><p>No. The trader drafts a swap when you ask. Your wallet shows it, and nothing happens until you approve it there. There is no bot trading in the background.</p></details>
+          <details><summary>Is the AI real?</summary><p>Yes. Every reply is one call to a language model through Vercel AI Gateway, given the live data fetched for your message. If the AI is switched off on a deploy, the chat says so and shows the raw data instead of pretending.</p></details>
+          <details><summary>Where do the numbers come from?</summary><p>Jupiter's token, price and swap APIs, PumpPortal's pump.fun launch stream, and GeckoTerminal candles. Every reply lists the sources it used and when they were fetched.</p></details>
+          <details><summary>Which wallets work?</summary><p>Any Solana wallet that supports Wallet Standard: Phantom, Solflare, Backpack and more. On a phone, open the site inside your wallet's browser.</p></details>
+          <details><summary>Does frens take a fee on swaps?</summary><p>No. You pay Solana's network fee and a priority fee (capped), and the swap goes through Jupiter. frens adds nothing on top.</p></details>
+          <details><summary>Why does a coin show "risk"?</summary><p>Because at least one fixed rule tripped: mint or freeze authority still on, top 10 holders over 50%, the dev holding over 15%, or liquidity under $10K. The chips say which one.</p></details>
+          <details><summary>Is my chat saved?</summary><p>Only in your browser. The server answers each message and keeps nothing: no accounts, no database.</p></details>
+          <details><summary>What is $FRENS for?</summary><p>It funds the build. Creator fees go to the build wallet and pay for model calls, data and new features. It doesn't promise holders anything.</p></details>
+          <details><summary>Can I add my real frens to the chat?</summary><p>Shared rooms are next on the roadmap. Today the chat is you and the five AI frens.</p></details>
+          <details><summary>Why did the frens say "slow down"?</summary><p>Each visitor gets a fair number of messages every 10 minutes so the model budget lasts for everyone.</p></details>
+          <details><summary>Something looks wrong. What do I do?</summary><p>Don't sign it. Check the coin on Solscan or Jupiter yourself, and tell us on X.</p></details>
+        </div>
+      </div>
+    </article>
+
+    <p class="sys mono end">you're all caught up · <a href="#chat">say something in the chat</a></p>
+  </div>
+</main>
+
+<!-- ============================================================ footer -->
+<footer class="foot">
+  <div class="foot-big" aria-hidden="true">frens</div>
+  <div class="foot-row">
+    <div class="brand"><i data-av="brand"></i><b>frens</b></div>
+    <nav class="foot-links"><a href="#chat">chat</a><a href="#market">market</a><a href="#trade">trade</a><a href="#token">$frens</a><a href="/docs">docs</a><a id="xLink" href="#top" hidden target="_blank" rel="noopener">x</a></nav>
+  </div>
+  <p class="mono fine foot-note">frens is software, not a financial advisor. crypto is risky and memecoins most of all. you sign every transaction yourself. data from Jupiter, PumpPortal and GeckoTerminal; frens is not affiliated with any of them.</p>
+</footer>
+
+<div class="toast mono" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/assets/js/config.js?v=1"></script>
+<script src="/assets/vendor/lenis.min.js"></script>
+<script src="/assets/vendor/gsap.min.js"></script>
+<script src="/assets/vendor/ScrollTrigger.min.js"></script>
+<script src="/assets/js/core.js?v=1"></script>
+<script src="/assets/js/wallet.js?v=1"></script>
+<script src="/assets/js/chat.js?v=1"></script>
+<script src="/assets/js/app.js?v=1"></script>
+<script type="module" src="/assets/js/ribbon.js?v=1"></script>
+</body>
+</html>

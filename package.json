@@ -1,0 +1,6 @@
+{
+  "name": "frens",
+  "private": true,
+  "description": "FRENS: group chats where AI frens trade with you.",
+  "engines": { "node": "22.x" }
+}
