@@ -62,7 +62,7 @@
     if (finished) return;
     box.classList.add('go');
     var W = innerWidth, H = innerHeight, portrait = H > W * 1.15;
-    var S = Math.round(Math.min(W * 0.42, H * 0.34, 290)), SH = S * 160 / 188, cx = W / 2, cy = H * 0.47;
+    var S = Math.round(Math.min(W * 0.42, H * 0.36, 380)), SH = S * 160 / 188, cx = W / 2, cy = H * 0.47;
     var m = Math.round(S * 0.46), mh = m * 160 / 188;
     var kx = Math.min(1, (W / 2 - 12 - m / 2) / (1.12 * S)), ky = portrait ? 1.22 : 1;
 
